@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050608">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>GoalAlpha Pro · 机构级量化研究终端 | 离线演示</title>
+<style>
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+:root{
+  color-scheme:dark;
+  --bg:#060709;--surface:#0c0e11;--card:#111418;--card2:#161a20;
+  --line:#232830;--line2:#2f3640;--txt:#f2f5fa;--mut:#8e99a8;
+  --g:#3ee0b0;--g-dim:rgba(62,224,176,.14);
+  --a:#ffb84d;--a-dim:rgba(255,184,77,.14);
+  --b:#5c98ff;--b-dim:rgba(92,152,255,.16);
+  --red:#ff6b7a;--red-dim:rgba(255,107,122,.14);
+}
+body{margin:0;background:#000;color:var(--txt);font:13.5px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC","SF Pro Text","Noto Sans CJK SC",sans-serif;overflow:hidden}
+#app{container-type:size;position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;margin:auto;max-width:1040px;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);background:var(--bg);border-inline:1px solid #14171c}
+#app.turn{inset:0 auto auto 0;width:100dvh;height:100vw;max-width:none;border-inline:none;transform-origin:top left;transform:translateX(100vw) rotate(90deg);touch-action:none}
+main,.scroll{overflow:auto;overscroll-behavior:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+::-webkit-scrollbar{display:none}
+button,input,select{font:inherit;color:inherit;background:transparent;border:0;padding:0;cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:32px;overflow-wrap:anywhere}
+button:active{opacity:.72}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--b);outline-offset:-2px}
+svg{display:block;flex-shrink:0}
+b,strong{font-weight:650}h1,h2,h3,p{margin:0}
+h1{font-size:19px;letter-spacing:.2px;font-weight:700}
+h2{font-size:14.5px;font-weight:650}
+h3{font-size:13px;font-weight:600}
+small,.sm{font-size:11px;color:var(--mut)}
+p{color:#a8b3c2;font-size:12px;line-height:1.65}
+i,.num{font-family:"SFMono-Regular",ui-monospace,Consolas,"Liberation Mono",monospace;font-style:normal;font-variant-numeric:tabular-nums;letter-spacing:-.25px}
+i{white-space:nowrap}
+.muted{color:var(--mut)}.green{color:var(--g)}.amber{color:var(--a)}.red{color:var(--red)}.blue{color:var(--b)}
+.flex,.row,header,nav,.league,.team,.split,.brand,.pagehead{display:flex;align-items:center;gap:6px}
+.split,.row,header,.pagehead{justify-content:space-between}
+.wrap{flex-wrap:wrap}.wide{width:100%}.grow{flex:1;min-width:0}.right{text-align:right}.center{text-align:center}
+.stack{display:grid;gap:8px}.pad{padding:0 10px 18px}.gap{margin-top:9px}
+.line{height:1px;background:var(--line);margin:8px 0}
+
+/* Top Header */
+header{padding:6px 10px 6px 14px;min-height:48px;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{font:800 italic 20px Arial,sans-serif;letter-spacing:-.8px;gap:5px}
+.demo{font-size:10px;font-weight:600;letter-spacing:.6px;color:var(--a);background:var(--a-dim);border:1px solid rgba(255,184,77,.35);border-radius:4px;padding:1px 5px;white-space:nowrap}
+.tool{width:34px;height:34px;color:#cbd3de;border-radius:6px}
+.tool.on{color:var(--b);background:var(--b-dim)}
+
+/* Nav & Footer */
+nav{border-top:1px solid var(--line);padding:2px 4px 3px;gap:0;background:var(--surface)}
+nav button{flex:1;flex-direction:column;gap:2px;font-size:10.5px;color:#8993a1;min-height:46px;font-weight:550;border-radius:6px}
+nav .on{color:var(--b)}
+footer{color:#7c8694;font-size:9.5px;text-align:center;padding:3px 4px;background:#0a0c0f;border-top:1px solid #16191f;line-height:1.35}
+footer span{display:inline-block}
+
+/* Page head & Tabs */
+.pagehead{padding:11px 12px 9px}
+.date{font-size:11.5px;color:#b7c0cc}
+.tabs{display:flex;gap:14px;align-items:center}
+.tabs button{position:relative;font-size:13.5px;font-weight:600;min-height:38px;color:#99a3b1;white-space:nowrap}
+.tabs .on{color:var(--txt)}
+.tabs .on:after{content:"";position:absolute;bottom:0;left:10%;right:10%;height:2px;background:var(--b);border-radius:2px}
+.tabs i{font-size:11px;color:var(--mut)}
+.filters{padding:0 8px 0 12px;border-bottom:1px solid var(--line);gap:4px;background:var(--bg)}
+
+/* Controls */
+.btn,.chip,.primary{font-size:11.5px;font-weight:600;border:1px solid var(--line2);border-radius:6px;background:var(--card2);padding:5px 9px;white-space:nowrap}
+.chip.on,.btn.on,.seg .on{background:var(--b-dim);color:#9dc0ff;border-color:rgba(92,152,255,.55)}
+.primary{background:#2968e6;border-color:#2968e6;color:#fff;min-height:36px}
+.card,.group{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere}
+.card{padding:11px}
+.group{margin:0 8px 12px;overflow:hidden}
+.group>*+*,.series>*+*,.side>*+*{border-top:1px solid var(--line)}
+
+/* Fixture List - 390px zero-overlap precision */
+.listrow{display:grid;grid-template-columns:56px minmax(0,1fr) 108px 34px;align-items:center;padding:0 2px;position:relative}
+.listrow.head{padding:6px 4px;font-size:10.5px;color:var(--mut);text-align:center;background:#14181e;font-weight:500}
+.listrow.head div:nth-child(2){text-align:left;padding-left:8px}
+.fixture{display:grid;grid-column:1/4;grid-template-columns:subgrid;text-align:left;width:100%;padding:9px 0;gap:0;min-height:70px;align-items:center}
+.when{display:grid;justify-items:center;gap:2px;font-size:10px;color:var(--mut);padding:0 2px}
+.when i{color:#eef2f7;font-size:12.5px;font-weight:650}
+.league{gap:2px;color:#bcc5d2;font-size:10px;white-space:nowrap}
+.teams{display:grid;gap:5px;padding:0 5px 0 8px;border-left:1px solid var(--line);min-width:0}
+.team{font-size:13px;font-weight:600;line-height:1.25;gap:5px;min-width:0}
+.team>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.triple{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;align-items:center;gap:1px}
+.triple i{font-size:12.5px;font-weight:650}
+.strip{display:flex;gap:1.5px;height:3.5px;margin:5px 1px 6px}
+.strip div{border-radius:1px}
+.mini{display:flex;align-items:center;justify-content:space-between;gap:3px;font-size:9.5px;color:var(--mut);white-space:nowrap}
+.mini strong{font-weight:550;display:inline-flex;align-items:center;gap:3px}
+.dot{display:inline-block;width:5.5px;height:5.5px;background:currentColor;border-radius:50%;flex:none}
+.tag{border-radius:3px;background:#20252d;color:#cfd6e0;padding:1px 4px;font-weight:600;font-size:9.5px;white-space:nowrap}
+.tag.free{color:var(--g);background:var(--g-dim)}
+.tag.t38{color:var(--b);background:var(--b-dim)}
+.tag.t58{color:var(--a);background:var(--a-dim)}
+.empty{padding:32px 14px;text-align:center;color:#99a3b1;font-size:12.5px}
+.selected{background:#0f1926}
+.endtools{display:grid;grid-template-rows:33px 33px;align-items:center}
+.star{color:#5e6875;min-height:33px}.star.fav{color:var(--a)}
+.peek{color:#838d9b;min-height:33px}.peek.opened svg{transform:rotate(180deg)}
+.peekbody{grid-column:1/-1;padding:10px 11px;border-top:1px solid var(--line);background:#151920}
+
+/* Search & Compact grid */
+.search{display:flex;background:var(--card);border:1px solid var(--line2);padding:2px 6px 2px 10px;align-items:center;gap:6px;border-radius:7px;margin:8px 10px}
+input{width:100%;font-size:14px;outline:0;color:var(--txt)}
+.tools{margin:8px 10px;display:grid;gap:6px}
+.cards16{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:0 8px 12px}
+.compact{display:grid;gap:3px;text-align:left;justify-content:stretch;padding:6px 7px;min-height:0}
+.compact .team{font-size:11.5px;gap:4px}
+.compact .split{gap:3px}
+
+/* Detail & Cards */
+.row{padding:8px 0;font-size:12.5px}
+.row:last-child{padding-bottom:1px}.row:first-child{padding-top:2px}
+.row button{justify-content:flex-start;text-align:left}
+.row i{font-size:13px}
+.big{font-size:23px;font-weight:700;letter-spacing:-.5px}
+.stat{display:grid;gap:3px;min-width:0}
+.stat i{font-size:17px;font-weight:650}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.kpis .stat+.stat{padding-left:8px;border-left:1px solid var(--line)}
+.matchhead{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;gap:6px}
+.matchhead strong{display:grid;justify-items:center;gap:6px;font-size:13px;line-height:1.25}
+.meter{height:5px;border-radius:2px;background:#232830;margin:6px 0 3px;overflow:hidden}
+.meter div{height:100%;background:var(--g);border-radius:2px}
+
+/* Lock Gate Overlay */
+.gatebox{position:relative;border-radius:6px;overflow:hidden}
+.gateblur{filter:blur(4px);opacity:.42;pointer-events:none;user-select:none}
+.gatecover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:10px;text-align:center;background:rgba(12,15,20,.65);backdrop-filter:blur(2px)}
+.gatebadge{font-size:11px;font-weight:650;color:var(--a);background:var(--a-dim);border:1px solid rgba(255,184,77,.4);border-radius:99px;padding:2px 9px}
+
+/* Tables & Segs */
+summary{cursor:pointer;font-size:13px;font-weight:600;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'＋';color:var(--mut);float:right;font-weight:400}
+details[open] summary:after{content:'−'}
+details p{margin-top:7px}
+table{width:100%;border-collapse:collapse;font-size:11.5px;table-layout:fixed}
+td,th{text-align:right;padding:6.5px 2px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-weight:500;color:var(--mut);font-size:10.5px;white-space:nowrap}
+td:first-child,th:first-child{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td i{font-size:12px}
+.seg{display:flex;gap:2px;background:#0f1216;border:1px solid var(--line);padding:2px;border-radius:6px;overflow-x:auto;scrollbar-width:none}
+.seg button{flex:1;font-size:11px;border-radius:4px;color:#9ea9b7;min-height:27px;padding:2px 6px;white-space:nowrap}
+.seg.tight button{font-size:10.5px;padding:2px 4px}
+.pill-row{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+
+/* Compare Split */
+.compare{display:grid;grid-template-columns:26% minmax(0,1fr);height:100%;gap:6px;padding:0 8px 0 0}
+.side{background:#090b0e;border-right:1px solid var(--line)}
+.side button{width:100%;display:grid;text-align:left;gap:3px;justify-content:stretch;border-left:2.5px solid transparent;padding:7px 4px 7px 6px;min-height:0}
+.side .on{background:#122036;border-left-color:var(--b)}
+.side .team{font-size:10.5px;gap:3px}
+.quotes{padding:8px 0}
+.quotes h2{font-size:calc(13.5px * var(--factor,1))}
+.quotes .card{padding:9px}
+.quotes td,.quotes .sm,.quotes .notice,.quotes .seg button{font-size:calc(11px * var(--factor,1))}
+.quotes td i{font-size:calc(11.5px * var(--factor,1))}
+.chart{width:100%;display:block;overflow:visible}
+.notice{font-size:11px;display:flex;gap:5px;align-items:center;line-height:1.45}
+.textlink{color:var(--b);font-size:11.5px;font-weight:550;white-space:nowrap}
+.evpos{color:var(--g);font-weight:650}
+.evneg{color:var(--mut)}
+
+/* Responsive */
+@container (min-width:620px){
+  .listrow{grid-template-columns:92px minmax(0,1fr) 170px 44px}
+  .cards16{grid-template-columns:repeat(4,1fr)}
+  .two{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:10px}
+  .compare{grid-template-columns:21% minmax(0,1fr)}
+  .quads{display:grid;grid-template-columns:1.12fr 1fr;align-items:start;gap:8px}
+  .pad{padding:0 14px 18px}
+  .team{font-size:14px}
+}
+@container (max-width:365px){
+  .listrow{grid-template-columns:49px minmax(0,1fr) 96px 28px}
+  .team{font-size:11.5px;gap:3px}
+  .tabs{gap:10px}.tabs button{font-size:12.5px}
+  .triple i{font-size:11.5px}
+  .stat i{font-size:15px}
+  .pad{padding:0 7px 16px}
+}
+@container (max-height:500px){
+  header{min-height:38px;padding:0 10px}
+  nav button{flex-direction:row;gap:5px;min-height:28px}
+  footer{padding:1px 0;font-size:9px}
+  .pagehead{padding:5px 12px}
+  .quotes{padding:4px 0}
+  .quotes .chart{height:118px}
+  .compact{padding:4px 6px}
+}
+@supports not (grid-template-columns:subgrid){
+  .fixture{grid-template-columns:56px minmax(0,1fr) 108px}
+}
+
+/* GoalAlpha Pro */
+:root{--bg:#050608;--surface:#0b0d10;--card:#101318;--card2:#151920;--card3:#1a1f28;--line:#20252d;--line2:#2b323d;--txt:#f3f6fb;--mut:#8d98a7;--dim:#606b7a;--g-dim:rgba(62,224,176,.13);--g-bd:rgba(62,224,176,.38);--a-dim:rgba(255,184,77,.13);--a-bd:rgba(255,184,77,.38);--b-dim:rgba(92,152,255,.14);--b-bd:rgba(92,152,255,.42);--red-dim:rgba(255,107,122,.13)}
+#app{max-width:1060px;border-inline-color:#13161b}
+button{transition:opacity .12s ease,background-color .15s ease,border-color .15s ease}
+h1{font-size:18.5px}h2{font-size:14px}h3{font-size:12.5px}p{color:#a4b0c0;font-size:11.5px}
+.brand{font-size:19.5px}.demo{font-size:9.5px;border-color:var(--a-bd)}
+.pill-ev{font-size:9.5px;font-weight:650;color:var(--g);background:var(--g-dim);border:1px solid var(--g-bd);border-radius:99px;padding:1px 6px;white-space:nowrap}
+.tool{width:33px;height:33px}nav button{color:#8590a0}footer{color:#768190;background:#090b0e;border-top-color:#15181e}
+.pagehead{padding:11px 12px 8px}.date{font-size:11px;color:#b4beca}.tabs button{font-size:13px;min-height:37px;color:#939ead}
+.chip.on,.btn.on,.seg .on{color:#a0c3ff;border-color:var(--b-bd)}
+.primary{background:#2866e5;border-color:#2866e5;min-height:35px}
+.primary.green-btn{background:#12805e;border-color:#1fa37b;color:#e8fff8}
+.danger-btn{font-size:10.5px;color:var(--red);border:1px solid rgba(255,107,122,.35);background:var(--red-dim);border-radius:5px;padding:3px 7px;min-height:24px}
+.settle-btn{font-size:10.5px;color:var(--g);border:1px solid var(--g-bd);background:var(--g-dim);border-radius:5px;padding:3px 7px;min-height:24px}
+.listrow.head{background:#13171d}.tag{background:#1f242c}.empty{color:#939ead}.selected{background:#0e1825}
+.star{color:#5a6472}.peek{color:#808a98}.peekbody{background:#141820}
+.row{padding:7.5px 0;font-size:12px}.row i{font-size:12.5px}.big{font-size:22px}.stat{gap:2px}.stat i{font-size:16.5px}
+.meter{background:#20252d;margin:5px 0 3px}.meter div{transition:width .2s ease}
+.evrow-hit{background:rgba(62,224,176,.06)}
+.edgebar{height:3px;border-radius:2px;background:#1e232a;margin-top:3px;overflow:hidden}
+.edgebar i{display:block;height:100%;border-radius:2px}
+.kelly-box{background:#0d141c;border:1px solid var(--g-bd);border-radius:7px;padding:9px 10px;display:grid;gap:6px}
+.masked-val{font-family:monospace;color:var(--dim);letter-spacing:1px;font-size:11px;display:inline-flex;align-items:center;gap:3px}
+.gate-banner{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--a-dim);border:1px solid var(--a-bd);border-radius:6px;padding:7px 9px;margin-top:8px}
+summary{font-size:12.5px}th{font-size:10px}td i{font-size:11.5px}
+.seg{background:#0e1115}.seg button{color:#98a3b2}
+.side{background:#080a0d}.side .on{background:#112036}
+.chart{cursor:crosshair}
+.probe-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#141820;border:1px solid var(--line);border-radius:5px;padding:4px 7px;font-size:10.5px;margin-bottom:5px}
+.toast{position:fixed;left:50%;bottom:calc(66px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#16202e;color:#e8f2ff;border:1px solid var(--b-bd);border-radius:99px;padding:6px 14px;font-size:11.5px;font-weight:600;z-index:50;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.55);white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+// GoalAlpha Pro 离线演示终端：全部赛程、赔率、成交量、订单与解锁状态均为本地合成数据，不代表真实收入或实盘表现。
+const fixtures=[
+  ['英超','布伦特福德','纽卡斯尔联','20:30','free',36,27,'d73943','222936'],
+  ['英冠','伯明翰','西汉姆联','20:45','free',28,25,'244b99','803b57'],
+  ['西甲','塞维利亚','桑坦德竞技','21:00','58',58,25,'ca2337','237453'],
+  ['德甲','美因茨','科隆','22:30','free',44,28,'df303d','aa1228'],
+  ['德甲','埃尔沃斯堡','汉堡','22:30','58',32,27,'43474c','2761af'],
+  ['英超','伯恩茅斯','考文垂','23:00','free',53,25,'c52836','69a2c9'],
+  ['英超','利兹联','富勒姆','23:00','58',43,29,'dbab24','1f252c'],
+  ['英超','曼彻斯特城','赫尔城','23:00','38',72,17,'60abce','df8723'],
+  ['荷甲','SBV精英','阿尔克马尔','23:30','38',24,23,'b42037','d74141'],
+  ['意甲','AC米兰','科莫','00:30','58',60,24,'a52230','194ba9'],
+  ['英超','利物浦','托特纳姆热刺','01:30','38',55,23,'cb1738','24385a'],
+  ['德甲','莱比锡红牛','多特蒙德','01:30','38',42,26,'e53e46','dbb90e'],
+  ['西甲','奥萨苏纳','比利亚雷亚尔','02:00','58',35,26,'9e2838','e9c72a'],
+  ['意甲','罗马','尤文图斯','03:45','38',36,32,'9f243c','222630'],
+  ['澳超','阿德莱德联','纽卡斯尔喷气机','14:00','38',45,26,'ba3131','1f4d89'],
+  ['荷甲','奈梅亨','海牙','19:15','38',49,24,'177151','267841'],
+  ['日职','川崎前锋','柏太阳神','13:00','38',48,26,'46a9cd','e0b31a'],
+  ['澳超','墨尔本城','墨尔本胜利','16:00','free',40,28,'6ea9ca','1f3954']
+];
+const stamp='2026-12-19T20:55:00+08:00', labels=['主胜','平局','客胜'];
+const marketTabs=[['spf','胜平负'],['handicap','让球'],['htft','半全场'],['scores','比分'],['goals','总进球']];
+const SHRINK_LAMBDA=0.25;
+const BANKROLL=1000;
+const pad=n=>String(n).padStart(2,'0'),keyOf=m=>[m.kickoff.slice(0,5),m.code,m.home].join('|');
+const probs=m=>[m.pHome,m.pDraw,m.pAway],pm=s=>[s.pmHome,s.pmDraw,s.pmAway].map(x=>x*100);
+const label=m=>m.home+' vs '+m.away;
+
+function mkEntry(lbl,prob,mktProb,oddsDelta,stake=0){
+  const line=+(100/Math.max(prob,0.5)).toFixed(2);
+  const odds=+(Math.max(1.05,line+oddsDelta)).toFixed(2);
+  const closeOdds=+(Math.max(1.04,odds-(oddsDelta>0?0.05:-0.02))).toFixed(2);
+  return {label:lbl,prob:+prob.toFixed(1),mktProb:+(mktProb??Math.max(1,prob-1.2)).toFixed(1),line,odds,closeOdds,stake};
+}
+
+function buildData(){
+  const valueLines={},snapshots=[],initLedger=[],directionRecords=[];
+  const matches=fixtures.map(([league,home,away,time,tier,pHome,pDraw],i)=>{
+    const id=i<16?i+6:i-12,code='周六0'+pad(id),kickoff=(i>=9&&i<16?'12-20 ':'12-19 ')+time;
+    const pAway=100-pHome-pDraw;
+    const m={id,code,home,away,league,kickoff,pHome,pDraw,pAway,note:i===16?'赛果 2-1':i===17?'赛果 1-2':'',archived:false};
+
+    // 生成模拟行情快照
+    let lastSnap=null;
+    if(i!==15){
+      let vol=1500+i*540;
+      for(let k=0;k<73;k++){
+        const t=k/72,delta=([6.7,-2.4,-5.7,1.9,-1.3,3.8][i%6]);
+        const shift=delta*(.2+.8*t)+Math.sin(k*.21)*1.3+Math.sin(k*1.72+i)*.57+Math.cos(k*.76)*.53;
+        const a=+(Math.max(8,Math.min(88,pHome+shift))).toFixed(2);
+        const b=+(Math.max(8,Math.min(45,pDraw-shift*.35+.48*Math.sin(k*.5)))).toFixed(2);
+        const c=+(Math.max(4,100-a-b)).toFixed(2);
+        vol+=Math.round((245+115*Math.sin(k*3.2+i)+110*Math.cos(k*.4)+((k+i)%17===0?650:0))*(1+i%5));
+        const s={matchId:id,fetchedAt:new Date(Date.parse(stamp)-((72-k)*5+(i===5?45:0)+(i>=16?480:0))*60000).toISOString(),pmHome:a/100,pmDraw:b/100,pmAway:c/100,volume:vol};
+        snapshots.push(s);
+        lastSnap=s;
+      }
+    }
+    const mp=lastSnap?pm(lastSnap):[pHome,pDraw,pAway];
+
+    // 1. 胜平负 (SPF)
+    const spf=probs(m).map((prob,j)=>{
+      const hit=j===0&&(tier==='58'||i===13||i>=16);
+      return mkEntry(labels[j],prob,mp[j],hit?0.10:-0.12,hit?(i>=16?30:40):0);
+    });
+    // 2. 让球 (-1 / +1)
+    const fav=pHome>=pAway?'-1':'+1';
+    const hWin=Math.max(8,+(pHome-(fav==='-1'?21:-18)).toFixed(1));
+    const hDraw=Math.max(12,+(pDraw-2).toFixed(1));
+    const hAway=Math.max(8,+(100-hWin-hDraw).toFixed(1));
+    const handicap=[
+      mkEntry(`让球 ${fav} 主胜`,hWin,hWin-1.6,tier==='58'?0.12:-0.10),
+      mkEntry(`让球 ${fav} 平局`,hDraw,hDraw+0.8,-0.08),
+      mkEntry(`让球 ${fav} 客胜`,hAway,hAway+0.8,tier==='38'?0.09:-0.11)
+    ];
+    // 3. 半全场 (HT/FT)
+    const htft=[
+      mkEntry('胜 / 胜',Math.max(6,+(pHome*0.56).toFixed(1)),Math.max(5,+(mp[0]*0.54).toFixed(1)),tier==='58'?0.24:-0.18),
+      mkEntry('平 / 胜',Math.max(5,+(pHome*0.24).toFixed(1)),Math.max(4,+(mp[0]*0.25).toFixed(1)),0.16),
+      mkEntry('平 / 平',Math.max(6,+(pDraw*0.48).toFixed(1)),Math.max(5,+(mp[1]*0.50).toFixed(1)),-0.14),
+      mkEntry('平 / 负',Math.max(4,+(pAway*0.26).toFixed(1)),Math.max(3,+(mp[2]*0.25).toFixed(1)),-0.16),
+      mkEntry('负 / 负',Math.max(5,+(pAway*0.55).toFixed(1)),Math.max(4,+(mp[2]*0.56).toFixed(1)),-0.12)
+    ];
+    // 4. 比分 (Scores)
+    const scores=[
+      mkEntry('1-0',Math.max(4,+(pHome*0.21).toFixed(1)),Math.max(4,+(mp[0]*0.20).toFixed(1)),0.36),
+      mkEntry('2-1',Math.max(4,+(pHome*0.18).toFixed(1)),Math.max(3.5,+(mp[0]*0.17).toFixed(1)),tier==='58'?0.46:-0.25),
+      mkEntry('1-1',Math.max(5,+(pDraw*0.42).toFixed(1)),Math.max(4.5,+(mp[1]*0.43).toFixed(1)),-0.22),
+      mkEntry('2-0',Math.max(3,+(pHome*0.16).toFixed(1)),Math.max(3,+(mp[0]*0.15).toFixed(1)),0.20),
+      mkEntry('0-1',Math.max(3,+(pAway*0.20).toFixed(1)),Math.max(3,+(mp[2]*0.21).toFixed(1)),-0.30)
+    ];
+    // 5. 总进球 (Goals)
+    const overProb=Math.min(72,Math.max(32,+(48+(i%5-2)*5.5).toFixed(1)));
+    const goals=[
+      mkEntry('大 2.5 球',overProb,overProb-2.1,tier==='38'||i%3===0?0.09:-0.07),
+      mkEntry('小 2.5 球',+(100-overProb).toFixed(1),+(100-overProb+2.1).toFixed(1),-0.06),
+      mkEntry('2-3 球区间',46.5,47.2,-0.09)
+    ];
+
+    valueLines[keyOf(m)]={spf,handicap,htft,scores,goals};
+
+    const e=spf[0];
+    if(e.stake){
+      const closed=i>=16;
+      initLedger.push({
+        uid:'L'+id,id,matchLabel:label(m),pick:'胜平负 · 主胜',mkt:'spf',
+        prob:e.prob,odds:e.odds,closeOdds:e.closeOdds,stake:e.stake,
+        status:closed?(i===16?'won':'lost'):'pending',
+        profit:closed?(i===16?+(e.stake*(e.odds-1)).toFixed(2):-e.stake):null,
+        lockedAt:'2026-12-19T'+(closed?'11:30':'20:10')+':00+08:00',
+        settledAt:closed?'2026-12-19T'+(i===16?'15':'18')+':05:00+08:00':null,
+        userAdded:false
+      });
+      if(closed)directionRecords.push({id,matchLabel:label(m),groupLabel:'早场演示',probLabel:'主胜 '+e.prob+'%',score:m.note.slice(3),hit:i===16});
+    }
+    return m;
+  });
+  return {matches,initLedger,directionRecords,history:snapshots,valueLines};
+}
+
+const ordersList=['pending','verified','rejected','reversed'];
+const D=buildData();
+const O=ordersList.map((st,i)=>{
+  const m=D.matches[[7,2,4,10][i]];
+  return {order_id:'DEMO-00'+(i+1),match_no:m.code,match_label:label(m),amount:Number(fixtures.find(f=>f[1]===m.home)?.[4]??38),status:st,created_at:'2026-12-19T18:00:00+08:00'};
+});
+
+const matchById=id=>D.matches.find(m=>m.id===+id);
+const fixture=m=>fixtures.find(f=>f[1]===m.home);
+const tier=m=>fixture(m)?.[4]??'pending';
+const series=m=>D.history.filter(s=>s.matchId===m.id);
+const status=m=>m.note.includes('赛果')?'完赛':Date.parse('2026-'+m.kickoff.replace(' ','T')+':00+08:00')<=Date.parse(stamp)?'进行中':'未赛';
+const active=D.matches.filter(m=>status(m)!=='完赛'&&!m.archived);
+const sum=(list,k)=>list.reduce((a,b)=>a+(b[k]??0),0);
+
+// 贝叶斯收缩 + EV + 1/4 凯利仓位计算
+function evalEntry(e,useShrink){
+  const p = useShrink ? (1-SHRINK_LAMBDA)*e.prob + SHRINK_LAMBDA*e.mktProb : e.prob;
+  const line = +(100/Math.max(p,0.5)).toFixed(2);
+  const ev = (p/100)*e.odds - 1;
+  const fullKelly = ev > 0 ? ev / Math.max(0.05, e.odds - 1) : 0;
+  const qKelly = Math.min(0.08, fullKelly * 0.25);
+  const stake = ev > 0 ? Math.max(10, Math.round(BANKROLL * qKelly / 5) * 5) : 0;
+  return {p,line,ev,diff:e.odds-line,hit:e.odds>=line,kellyPct:qKelly*100,stake};
+}
+const linesOf=(m,mkt='spf')=>D.valueLines[keyOf(m)]?.[mkt]??[];
+const bestEvOf=(m,useShrink)=>{
+  let best=-1;
+  linesOf(m,'spf').forEach(e=>{const v=evalEntry(e,useShrink).ev;if(v>best)best=v;});
+  return best;
+};
+const reached=m=>linesOf(m,'spf').some(e=>evalEntry(e,S.shrink).hit);
+const clvOf=r=>r.closeOdds?((r.odds/r.closeOdds)-1)*100:0;
+
+// SVG Icons
+const glyph={
+  比赛:'M12 3a9 9 0 1 0 .01 0M12 8l4 3-1.6 4.5H9.6L8 11zM12 3v5M3.3 9.5 8 11m8 0 4.7-1.5M9.6 15.5 7 19m7.4-3.5L17 19',
+  报告:'M5 3h10l4 4v14H5zM14 3v5h5M9 16v-3m3 3v-6m3 6v-2',
+  对照:'M5 3v4m0 9v4M3 7h4v9H3zM12 5v6m0 6v4m-2-10h4v6h-4zM19 2v3m0 9v4M17 5h4v9h-4z',
+  账本:'M5 3h15v18H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2M7 3v18m4-13h6m-6 4h4',
+  我的:'M12 3a4 4 0 1 0 .01 0M4 21a8 7 0 0 1 16 0z',
+  search:'M10.5 3a7.5 7.5 0 1 0 .01 0M16 16l5 5',
+  rotate:'M3 8V3h5M3 3l4 4M21 16v5h-5m5 0-4-4M2 14 14 2l8 8-12 12z',
+  filter:'M3 7h4m4 0h10M3 17h10m4 0h4M7 5h4v4H7zm6 10h4v4h-4z',
+  grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  list:'M3 5h18M3 12h18M3 19h18',
+  close:'M5 5l14 14M19 5 5 19',
+  back:'M15 5l-7 7 7 7',
+  more:'M9 5l7 7-7 7',
+  down:'M6 9l6 6 6-6',
+  star:'m12 2 3.1 6.4 7 1-5.1 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5.1-5 7-1z',
+  clock:'M12 3a9 9 0 1 0 .01 0M12 7v5l4 2',
+  shield:'M12 2 3 6v5q1 8 9 11 8-3 9-11V6zM8 12l3 3 5-6',
+  lock:'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4',
+  cal:'M4 5h16v16H4zM4 10h16M8 3v4m8-4v4M8 15h2m4 0h2',
+  plus:'M12 5v14M5 12h14',
+  alert:'M12 3 2 21h20zM12 10v4m0 3v.1'
+};
+const icon=(k,n=17,f=false)=>`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="${f?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${glyph[k]}"/></svg>`;
+const logo=`<svg width="26" height="22" viewBox="0 0 36 30" aria-hidden="true"><path fill="#3ee0b0" d="M0 27 14 3h7L7 27zm11 0L23 6l12 21H18l3-5h5l-3-5-6 10z"/></svg>`;
+const league=m=>{
+  const ix=['英超','英冠','西甲','德甲','荷甲','意甲','澳超','日职'].indexOf(m.league);
+  const color=['c6a6ff','b6c4df','ff8c76','ff6677','ffa263','9cbcf5','f5bc5d','ef8391'][ix];
+  const paths=['M2 5 7 8 10 3 13 8 18 5 16 14H4ZM5 16h10','M3 6h14M4 10h12M6 14h8','M3 3v14h6m2-14v14h6','M2 15 9 4h8L9 16H4m8-2h6','M2 4h16L10 17zM5 9h10','M3 17 10 3l7 14-7-4z','M3 14 10 4l7 10M6 16h8','M5 12q0 6 7 3V4h4'];
+  return `<span class="league"><svg width="11" height="11" viewBox="0 0 20 20" fill="none" stroke="#${color}" stroke-width="2.1" stroke-linejoin="round"><path d="${paths[ix]}"/></svg>${m.league}</span>`;
+};
+function crest(m,a=0,n=18){
+  const i=fixtures.indexOf(fixture(m))*2+a,c='#'+fixture(m)[7+a];
+  const t=['BR','NU','BC','WH','SE','RS','M','K','EL','H','B','CV','LU','F','MC','HC','EX','AZ','AC','CO','L','TH','RB','B','OS','V','R','J','AU','NJ','NE','DH','KF','KR','MC','MV'][i];
+  const d=['M16 2a14 14 0 1 1-.01 0','M3 3h26v14q-1 9-13 13Q4 26 3 17Z','M16 1l13 5v10q0 8-13 15Q3 24 3 16V6Z','M4 3h24v18L16 30 4 21Z'][i%4];
+  return `<svg width="${n}" height="${n}" viewBox="0 0 32 32" aria-hidden="true"><path d="${d}" fill="${c}" stroke="#e2e8f0" stroke-width="1.5"/><path fill="${i%3?'#111720':'#f6f7fa'}" d="M3 10H29V22H3z"/><text x="16" y="19.8" text-anchor="middle" fill="${i%3?'#fff':c}" font-family="Arial" font-weight="900" font-size="11">${t}</text></svg>`;
+}
+
+// Persistent State (including dynamic live ledger!)
+const tabs=['比赛','报告','对照','账本','我的'],slot='goalalpha-pro-v3';
+const init={
+  tab:0,id:6,view:0,quick:false,evOnly:false,favs:[],league:'全部',grade:'全部',search:false,q:'',
+  filter:false,detail:false,mkt:'spf',shrink:true,unlock:'guest',
+  leg:0,span:1,sortEdge:false,probe:null,
+  ledger:0,orders:0,account:false,turn:false,where:{},zoom:100,peek:0,
+  userLedger: D.initLedger
+};
+let S=structuredClone(init);
+try{
+  const old=JSON.parse(localStorage.getItem(slot));
+  if(old&&matchById(old.id)&&tabs[old.tab]){
+    Object.assign(S,old);
+    if(!Array.isArray(S.userLedger)||!S.userLedger.length)S.userLedger=structuredClone(D.initLedger);
+  }
+}catch{}
+
+let toastTimer=null, toastMsg='';
+function showToast(msg){
+  toastMsg=msg;
+  const old=document.querySelector('.toast');if(old)old.remove();
+  const el=document.createElement('div');el.className='toast';el.textContent=msg;
+  document.body.appendChild(el);
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>{el.remove();toastMsg='';},2100);
+}
+
+const isUnlocked=m=>{const t=tier(m);return t==='free'||S.unlock==='all58'||(S.unlock==='t38'&&t==='38');};
+const getLedger=()=>S.userLedger;
+// UI Helpers
+const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const btn=(a,html,cls='',title='')=>`<button data-a="${esc(a)}" class="${cls}" ${title?'aria-label="'+esc(title)+'" title="'+esc(title)+'"':''}>${html}</button>`;
+const tool=(a,k,title,on=false)=>btn(a,icon(k),'tool'+(on?' on':''),title);
+const seg=(a,opts,idx,cls='seg')=>`<div class="${cls}">${opts.map((k,i)=>btn(a+':'+i,k,idx===i?'on':'')).join('')}</div>`;
+const page=(name,end='')=>`<div class="pagehead"><h1>${name}</h1>${end}</div>`;
+const row=(l,r)=>`<div class="row"><div>${l}</div><div class="right">${r}</div></div>`;
+const card=(name,end,body)=>`<section class="card"><div class="split wrap" style="margin-bottom:6px"><h2>${name}</h2>${end}</div>${body}</section>`;
+const stat=(l,v,c='')=>`<div class="stat"><small>${l}</small><i class="${c}">${v}</i></div>`;
+const signed=(x,f=2)=>`<i class="${x>0?'green':x<0?'red':'muted'}">${x>0?'+':''}${x.toFixed(f)}</i>`;
+const evText=ev=>`<i class="${ev>0?'evpos':'evneg'}">${ev>0?'+':''}${(ev*100).toFixed(1)}%</i>`;
+const blank=t=>`<div class="empty">${t}</div>`;
+const light=(t,c='green')=>`<strong class="${c}"><span class="dot"></span>${t}</strong>`;
+const tierText=m=>tier(m)==='free'?'免费':tier(m)==='pending'?'待定':'¥'+tier(m);
+const tierTag=m=>{
+  const t=tier(m);
+  const cls=t==='free'?'free':t==='38'?'t38':'t58';
+  return `<span class="tag ${cls}">${tierText(m)}${!isUnlocked(m)?'·锁':''}</span>`;
+};
+const team=(m,a,n=17)=>`<span class="team">${crest(m,a,n)}<span>${esc(a?m.away:m.home)}</span></span>`;
+const star=m=>btn('fav:'+m.id,icon('star',15,S.favs.includes(m.id)),'star'+(S.favs.includes(m.id)?' fav':''),(S.favs.includes(m.id)?'取消关注':'关注')+m.home);
+const strip=m=>`<div class="strip">${probs(m).map((v,i)=>`<div style="width:${v}%;background:${['#3ee0b0','#5b6573','#9ea9b7'][i]}"></div>`).join('')}</div>`;
+const time=m=>m.kickoff.slice(-5),phase=m=>status(m)==='进行中'?light('进行中'):status(m)==='完赛'?'完 '+m.note.slice(3):m.kickoff.startsWith('12-20')?'次日':'未赛';
+const linked=r=>D.matches.find(m=>label(m)===r.matchLabel)||D.matches[0];
+const meter=(v,cap)=>`<div class="meter"><div style="width:${Math.min(100,v/cap*100)}%"></div></div>`;
+const table=(cols,rows,rowCls=[])=>`<table><thead><tr>${cols.map(c=>'<th>'+c+'</th>').join('')}</tr></thead><tbody>${rows.map((r,ri)=>`<tr class="${rowCls[ri]||''}">`+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')}</tbody></table>`;
+
+function listItem(m){
+  const spf=linesOf(m,'spf'),bev=bestEvOf(m,S.shrink);
+  const stake=sum(getLedger().filter(r=>r.matchLabel===label(m)),'stake');
+  return `<div class="listrow ${S.id===m.id&&S.visited?'selected':''}">
+    ${btn('game:'+m.id,`<span class="when">${league(m)}<i>${time(m)}</i><span>${phase(m)}</span></span>
+    <span class="teams">${team(m,0)}${team(m,1)}</span>
+    <div><div class="triple">${probs(m).map((v,j)=>`<i class="${v===Math.max(...probs(m))?'green':''}">${v}</i>`).join('')}</div>
+    ${strip(m)}<div class="mini">${tierTag(m)}${status(m)==='完赛'?'已归档':bev>0?light('EV+'+(bev*100).toFixed(1)+'%'):light('观察','muted')}</div></div>`,'fixture',label(m)+'，查看详情')}
+    <div class="endtools">${star(m)}${btn('peek:'+m.id,icon('down',14),'peek'+(S.peek===m.id?' opened':''),'展开摘要')}</div>
+    ${S.peek===m.id?`<div class="peekbody"><div class="split wrap" style="margin-bottom:5px"><strong>${m.code} · ${S.shrink?'收缩λ=0.25':'原始模型'}</strong><small>本场仓位 ${stake} / 200</small></div>
+    ${table(['选项','观察值','价值线','EV'],spf.map(e=>{const ev=evalEntry(e,S.shrink);return [e.label,'<i>'+e.odds.toFixed(2)+'</i>','<i>'+ev.line.toFixed(2)+'</i>',evText(ev.ev)]}),spf.map(e=>evalEntry(e,S.shrink).ev>0?'evrow-hit':''))}
+    <div class="flex gap">${btn('game:'+m.id,'完整盘口 / 记账','btn grow')}${btn('compare:'+m.id,'行情对照','primary grow')}</div></div>`:''}
+  </div>`;
+}
+
+const gridItem=m=>btn('game:'+m.id,`<div class="mini">${league(m)}<i>${time(m)}</i>${tierTag(m)}</div>${[0,1].map(a=>`<div class="split">${team(m,a,13)}<i class="sm">${a?m.pAway:m.pHome}%</i></div>`).join('')}`,'card compact');
+
+function matches(){
+  let shown=(S.view===2?D.matches.filter(m=>status(m)==='完赛'):S.view===1?active.filter(m=>S.favs.includes(m.id)):active)
+    .filter(m=>(S.league==='全部'||m.league===S.league)&&(S.grade==='全部'||S.grade===tierText(m))&&[m.home,m.away,m.league,m.code].join(' ').toLowerCase().includes(S.q.trim().toLowerCase()));
+  if(S.evOnly) shown=shown.filter(m=>bestEvOf(m,S.shrink)>0);
+  const filtered=S.league!=='全部'||S.grade!=='全部'||S.evOnly;
+  const chips=(a,arr)=>`<div class="flex wrap">${['全部',...arr].map(w=>btn(a+':'+w,w,'chip '+(S[a]===w?'on':''))).join('')}</div>`;
+  return page('赛事中心',`<span class="flex date">${icon('cal',13)} <i>12.19</i> 周六</span>`)+
+  (S.search?`<div class="search">${icon('search',15)}<input aria-label="搜索队名、联赛或编号" placeholder="搜索队名、联赛或编号" value="${esc(S.q)}">${tool('search','close','关闭搜索')}</div>`:'')+
+  `<div class="split filters">${seg('view',['全部 <i>'+active.length+'</i>','关注'+(S.favs.length?' <i>'+active.filter(m=>S.favs.includes(m.id)).length+'</i>':''),'已完赛'],S.view,'tabs')}<div class="flex" style="gap:2px">${tool('quick',S.quick?'list':'grid',S.quick?'列表':'速览',S.quick)}${tool('filter','filter','筛选',S.filter||filtered)}</div></div>
+  ${S.filter?`<section class="tools">${chips('league',[...new Set(D.matches.map(m=>m.league))])}${chips('grade',['免费','¥38','¥58'])}<div class="split">${btn('reset','重置','textlink')}${btn('filter','查看 '+shown.length+' 场','primary')}</div></section>`:filtered?`<div class="split tools">${btn('reset',(S.evOnly?'仅正EV · ':'')+esc(S.league)+' · '+esc(S.grade)+'　清空 ×','btn')}</div>`:''}
+  <div class="split summary" style="padding:7px 12px"><div class="flex" style="gap:6px"><button data-a="evOnly" class="chip ${S.evOnly?'on':''}" style="padding:2px 7px;min-height:24px;font-size:10px">${S.evOnly?'● 只看正 EV':'筛选正 EV'}</button><span class="sm">${shown.filter(reached).length} 场到线</span></div><button data-a="shrink" class="chip ${S.shrink?'on':''}" style="padding:2px 7px;min-height:24px;font-size:10px">${S.shrink?'收缩λ=0.25':'原始模型'}</button></div>
+  ${shown.length?S.quick?`<div class="cards16">${shown.map(gridItem).join('')}</div>`:`<section class="group"><div class="listrow head"><div>赛事</div><div>主队 / 客队</div><div class="triple"><span>主胜</span><span>平</span><span>客胜</span></div><div>操作</div></div>${shown.map(listItem).join('')}</section>`:blank(S.view===1?'暂无关注赛事，点星标添加':S.evOnly?'当前口径下无正 EV 赛事':'没有匹配的比赛')+btn('all','查看全部','textlink wide')}`;
+}
+
+function game(){
+  const m=matchById(S.id),unlocked=isUnlocked(m),led=getLedger();
+  const stakeMatch=sum(led.filter(r=>r.matchLabel===label(m)),'stake');
+  const stakeAll=sum(led,'stake');
+  const mkt=S.mkt,g=linesOf(m,mkt);
+  const lockedMkt = !unlocked && mkt!=='spf';
+  let bestIdx=-1, bestEv=-1;
+  g.forEach((e,i)=>{const r=evalEntry(e,S.shrink);if(r.ev>bestEv){bestEv=r.ev;bestIdx=i;}});
+  const bestE = bestIdx>=0 ? g[bestIdx] : null;
+  const bestEval = bestE ? evalEntry(bestE,S.shrink) : null;
+  const rows=g.map(e=>{
+    const ev=evalEntry(e,S.shrink);
+    const barW=Math.min(100,Math.max(4,Math.abs(ev.ev)*600));
+    const evCell = lockedMkt
+      ? `<span class="masked-val">${icon('lock',10)}•••</span>`
+      : `${evText(ev.ev)}<div class="edgebar"><i style="width:${barW}%;background:${ev.ev>0?'var(--g)':'#495260'}"></i></div>`;
+    const lineCell = lockedMkt ? `<span class="masked-val">•••</span>` : `<i>${ev.line.toFixed(2)}</i>`;
+    return [esc(e.label),'<i>'+ev.p.toFixed(1)+'</i>','<i>'+e.odds.toFixed(2)+'</i>',lineCell,evCell];
+  });
+  const rowCls=g.map(e=>!lockedMkt&&evalEntry(e,S.shrink).ev>0?'evrow-hit':'');
+  const kellyTicket = (!lockedMkt && bestEval && bestEval.ev > 0) ? `
+    <div class="kelly-box gap">
+      <div class="split"><strong>1/4 凯利建议 · ${esc(bestE.label)}</strong><span class="pill-ev">EV +${(bestEval.ev*100).toFixed(1)}%</span></div>
+      <div class="split sm"><span>建议模拟仓位 <i class="green">${bestEval.stake} 元</i> (${bestEval.kellyPct.toFixed(1)}%)</span><span>观察值 <i>${bestE.odds.toFixed(2)}</i></span></div>
+      ${btn(`addlog:${m.id}:${mkt}:${bestIdx}`,`${icon('plus',14)} 一键记入模拟账本（${bestEval.stake} 模拟元）`,'primary green-btn wide')}
+    </div>` : '';
+  const gateBanner = lockedMkt ? `
+    <div class="gate-banner">
+      <div><strong class="amber" style="font-size:11.5px">${icon('lock',12)} ${tierText(m)} 档位已锁关键阈值</strong><div class="sm" style="font-size:10px">结构可见 · 价值线与 EV 已脱敏</div></div>
+      ${btn('unlock:'+(tier(m)==='58'?'all58':'t38'),'模拟解锁','primary')}
+    </div>` : '';
+  return `<div class="split" style="padding:4px 10px">${btn('back',icon('back',15)+'比赛','','返回比赛')}<span class="flex">${league(m)}<small>${m.code}</small></span>${star(m)}</div>
+  <div class="pad stack">
+    <section class="card">
+      <div class="matchhead">${[0,1].map(a=>`<strong>${crest(m,a,38)}${esc(a?m.away:m.home)}</strong>`).join(`<div><small>${m.kickoff.slice(0,5)}</small><div class="big num">${time(m)}</div><small>${phase(m)}</small></div>`)}</div>
+      <div class="split gap">${tierTag(m)}<button data-a="shrink" class="chip ${S.shrink?'on':''}" style="padding:2px 7px;min-height:24px;font-size:10px">${S.shrink?'贝叶斯收缩 (λ=0.25)':'原始模型概率'}</button></div>
+      ${strip(m)}
+      <div class="split">${labels.map((l,i)=>`<small>${l} <i style="font-size:13.5px;color:var(--txt)">${probs(m)[i]}%</i></small>`).join('')}</div>
+    </section>
+    ${card('价值线 · 多盘口',unlocked?light('已解锁完整版'):light(tierText(m)+' 结构预览','amber'),
+      `<div class="seg tight" style="margin-bottom:7px">${marketTabs.map(([k,n])=>btn('mkt:'+k,n,mkt===k?'on':'')).join('')}</div>`+
+      table(['选项','模型%','观察值','价值线','EV'],rows,rowCls)+gateBanner+kellyTicket+
+      `<p class="gap">口径：${S.shrink?'p_adj = 0.75×模型 + 0.25×市场':'原始模型'}；价值线 = 1 / p；EV = p × 观察值 − 1。离线演示。</p>`
+    )}
+    ${card('研究仓位（联动账本）','<small>上限监测 · 模拟元</small>',row('单场累计',`<i>${stakeMatch} / 200</i>`)+meter(stakeMatch,200)+row('当日累计',`<i>${stakeAll} / 1,200</i>`)+meter(stakeAll,1200))}
+    <div class="flex">${btn('tab:1','查看报告权益','btn grow')}${btn('tab:2',icon('对照',15)+'行情对照','primary grow')}</div>
+  </div>`;
+}
+
+function quotePlot(m){
+  const history=series(m),samples=history.slice(-[13,37,73][S.span]),j=S.leg,model=probs(m)[j],v=samples.map(s=>pm(s)[j]),lo=Math.floor(Math.min(...v,model))-1,hi=Math.ceil(Math.max(...v,model))+1;
+  const x=k=>4+211*k/(v.length-1),y=t=>10+100*(hi-t)/(hi-lo),t=s=>new Date(Date.parse(s.fetchedAt)+28800000).toISOString().slice(11,16);
+  const volume=samples.slice(1).map((s,k)=>Math.max(0,s.volume-samples[k].volume)),peak=Math.max(...volume,1);
+  const pi = S.probe!==null ? Math.min(samples.length-1,Math.max(0,S.probe)) : samples.length-1;
+  const px=x(pi),py=y(v[pi]);
+  const guides=[hi,(hi+lo)/2,lo].map(n=>`<path d="M4 ${y(n)}H216" stroke="#282f39" stroke-dasharray="2 3"/><text x="253" y="${y(n)+3}" text-anchor="end">${n.toFixed(1)}</text>`).join('');
+  return `<div class="probe-bar"><span>时间 <i>${t(samples[pi])}</i></span><span>市场 <i class="green">${v[pi].toFixed(1)}%</i></span><span>差值 ${signed(model-v[pi],1)}点</span></div>
+  <svg class="chart" data-probe="1" data-len="${samples.length}" role="img" viewBox="0 0 256 170" font-family="monospace" font-size="10" fill="#8d98a7" preserveAspectRatio="xMidYMid meet">${guides}
+  <path d="M4 ${y(model)}H216" stroke="#cbd5e1" stroke-dasharray="5 3"/>
+  <polyline points="${v.map((n,k)=>x(k)+','+y(n)).join(' ')}" fill="none" stroke="#3ee0b0" stroke-width="1.8" stroke-linejoin="round"/>
+  <line x1="${px}" y1="8" x2="${px}" y2="156" stroke="rgba(92,152,255,.55)" stroke-dasharray="2 2"/>
+  <circle cx="${px}" cy="${py}" r="3.6" fill="#0b0d10" stroke="#3ee0b0" stroke-width="2"/>
+  <path d="M4 118H216" stroke="#282f39"/>
+  ${volume.map((n,k)=>`<rect x="${x(k)+.4}" y="${153-31*n/peak}" width="${Math.max(1,211/volume.length-.7)}" height="${31*n/peak}" fill="${k===pi-1?'#5c98ff':v[k+1]>=v[k]?'#2fae89':'#566273'}"/>`).join('')}<text x="253" y="131" text-anchor="end">VOL</text>
+  ${[0,.5,1].map((r,k)=>`<text x="${4+r*211}" y="167" text-anchor="${['start','middle','end'][k]}">${t(samples[Math.round(r*(v.length-1))])}</text>`).join('')}</svg>`;
+}
+const delta=m=>{const snap=series(m).at(-1);return snap?probs(m).map((n,k)=>n-pm(snap)[k]):[]};
+const maxAbsDelta=m=>{const d=delta(m);return d.length?Math.max(...d.map(Math.abs)):0;};
+const hot=m=>maxAbsDelta(m)>=5-1e-8;
+
+function compare(){
+  const m=matchById(S.id),s=series(m).at(-1),d=delta(m),stale=s&&(Date.parse(stamp)-Date.parse(s.fetchedAt))/60000;
+  let list=status(m)==='完赛'?[m,...active]:[...active];
+  if(S.sortEdge) list.sort((a,b)=>maxAbsDelta(b)-maxAbsDelta(a));
+  return `<div class="compare"><aside class="scroll side"><div class="center" style="padding:6px 4px;border-bottom:1px solid var(--line)"><button data-a="sortEdge" class="chip ${S.sortEdge?'on':''}" style="width:100%;min-height:24px;font-size:9.5px;padding:1px 3px">${S.sortEdge?'按分歧排序':'默认顺序'}</button></div>${list.map(k=>btn('select:'+k.id,`<div class="mini"><i>${k.code.slice(-3)}</i>${light('',!series(k).length?'muted':hot(k)?'amber':'green')}</div>${team(k,0,12)}${team(k,1,12)}`,m.id===k.id?'on':'')).join('')}</aside>
+  <section class="scroll quotes"><div class="split wrap" style="margin-bottom:4px"><h2>Polymarket 对照</h2>${btn('game:'+m.id,'详情'+icon('more',13),'textlink')}</div>
+  <div class="flex wrap" style="margin-bottom:7px;font-size:12px"><b>${esc(m.home)}</b><small>vs</small><b>${esc(m.away)}</b>${tierTag(m)}</div>
+  ${!s?blank('暂无快照，价格与成交量未接入')+table(['模型',...labels],[['概率',...probs(m).map(n=>n+'%')]]):`<div class="quads">
+    <div class="card">${seg('leg',labels,S.leg)}
+    <div class="split wrap gap"><b class="num green" style="font-size:18px">${pm(s)[S.leg].toFixed(1)}%</b>${seg('span',['1时','3时','6时'],S.span)}</div>
+    <div class="sm" style="margin:3px 0 5px">点按或滑动图表读取任意时刻切片</div>
+    ${quotePlot(m)}<div class="split wrap sm" style="margin-top:3px"><span>5 分钟增量</span><span>累计 <i>$${s.volume.toLocaleString('en-US')}</i></span></div></div>
+    <div class="card gap"><div class="split wrap" style="margin-bottom:4px"><h3>分歧矩阵</h3><small>模型 − 市场</small></div>
+    ${table(['选项','模型%','市场%','差/点'],labels.map((l,i)=>[btn('leg:'+i,l,i===S.leg?'green':''),'<i>'+probs(m)[i].toFixed(1)+'</i>','<i>'+pm(s)[i].toFixed(1)+'</i>',signed(d[i],1)]))}
+    <div class="line"></div><div class="notice ${hot(m)?'amber':'green'}">${icon(hot(m)?'alert':'shield',14)}${hot(m)?d.map((v,i)=>Math.abs(v)>=5-1e-8?labels[i]:'').filter(Boolean).join('、')+'分歧达 5 点':'三项分歧均低于 5 点'}</div>
+    <div class="notice gap ${stale>30?'amber':'muted'}">${icon('clock',13)}${stale>30?'快照已过期 '+stale+' 分钟':'模拟快照 · 北京时间 20:55'}</div></div>
+  </div>`}</section></div>`;
+}
+
+function equitySvg(closed){
+  const values=[BANKROLL];closed.forEach(r=>values.push(values.at(-1)+(r.profit||0)));
+  const top=Math.max(...values)+10,bottom=Math.min(...values)-10,x=i=>5+245*i/Math.max(1,values.length-1),y=v=>12+100*(top-v)/Math.max(1,top-bottom);
+  return `<svg class="chart" viewBox="0 0 330 134" font-family="monospace" font-size="10.5" fill="#8d98a7" role="img">${[top,(top+bottom)/2,bottom].map(v=>`<path d="M5 ${y(v)}H255" stroke="#282f39" stroke-dasharray="3 3"/><text x="327" y="${y(v)+4}" text-anchor="end">${v.toFixed(1)}</text>`).join('')}<path stroke="#98a3b2" stroke-dasharray="5 4" d="M5 ${y(BANKROLL)}H252"/><polyline fill="none" stroke="#3ee0b0" stroke-width="2" points="${values.map((n,i)=>[x(i),y(n)].join(',')).join(' ')}"/><text x="5" y="130">起点</text>${values.slice(1).map((_,i)=>i===values.length-2||values.length<=7?`<text x="${x(i+1)}" text-anchor="middle" y="130">#${i+1}</text>`:'').join('')}</svg>`;
+}
+const linkMatch=r=>btn('game:'+linked(r).id,esc(r.matchLabel)+icon('more',12));
+
+function report(){
+  const led=getLedger(),closed=led.filter(r=>r.status!=='pending'),held=led.filter(r=>r.status==='pending');
+  const profit=sum(closed,'profit'),totalStake=sum(led,'stake'),heldStake=sum(held,'stake');
+  const equityPath=[BANKROLL];closed.forEach(r=>equityPath.push(equityPath.at(-1)+(r.profit||0)));
+  const dd=Math.max(0,...equityPath.map((v,i)=>100*(1-v/Math.max(...equityPath.slice(0,i+1)))));
+  const avgClv=led.length?sum(led.map(r=>({c:clvOf(r)})),'c')/led.length:0;
+  return page('研究报告','<small>12.19 / 实时联动组合</small>')+`<div class="pad stack">
+    <section class="card stack"><div class="notice amber">${icon('alert',14)}演示组合（可在详情页一键加仓、在账本页模拟结算）</div>
+    <div class="kpis">${stat('已结算净变动',(profit>=0?'+':'')+profit.toFixed(2),profit>=0?'green':'red')}${stat('待结算仓位',heldStake)}${stat('平均 CLV',(avgClv>=0?'+':'')+avgClv.toFixed(2)+'%',avgClv>=0?'green':'red')}</div>
+    <p>${closed.length} 笔已结算 · ${held.length} 笔待结算 · 总占用 ${(totalStake/12).toFixed(0)}%</p></section>
+    <div class="two"><div class="stack">
+      ${card('模拟权益','<small>按结算顺序 · 元</small>',`<div class="split gap"><i class="big ${profit>=0?'green':'red'}">${(BANKROLL+profit).toFixed(2)}</i><small>┄ 基准 1,000</small></div>${equitySvg(closed)}`)}
+      ${card('待结算持仓',btn('pending','去账本结算'+icon('more',12),'textlink'),held.length?'<div class="series">'+held.map(r=>row(linkMatch(r),'<i>'+r.stake+' 元</i>')).join('')+'</div>':blank('暂无待结算记录'))}
+    </div><div class="stack">
+      ${card('已结算归因','<small>按联赛 · 模拟元</small>',closed.length?table(['联赛','笔数','仓位','净变动'],[...new Set(closed.map(r=>linked(r).league))].map(l=>{const rs=closed.filter(r=>linked(r).league===l);return [l,rs.length,sum(rs,'stake'),signed(sum(rs,'profit'),2)]})):blank('暂无已结算记录'))}
+      ${card('风险与回测',light('实时重算','green'),row('区间最大回撤','<i>'+dd.toFixed(2)+'%</i>')+row('CLV 口径','锁定赔率 ÷ 收盘赔率 − 1')+row('VaR / Sharpe / PBO','样本不足 · 未验证'))}
+    </div></div></div>`;
+}
+
+function ledger(){
+  const led=getLedger(),closed=led.filter(r=>r.status!=='pending'),held=led.filter(r=>r.status==='pending');
+  const names={pending:'待结算',won:'已结盈',lost:'已结亏',push:'持平'};
+  const list=[led,held,closed][S.ledger]||[];
+  return page('研究账本',btn('resetLedger','重置演示','textlink'))+`<div class="pad stack">
+    <div class="card"><div class="split"><span>当日研究仓位</span><i>${sum(led,'stake')} / 1,200</i></div>${meter(sum(led,'stake'),1200)}<div class="split sm"><span>单场上限 200</span><span>剩余 ${Math.max(0,1200-sum(led,'stake'))}</span></div></div>
+    ${seg('ledger',['全部 '+led.length,'待结算 '+held.length,'已结算 '+closed.length,'方向记录'],S.ledger)}
+    ${S.ledger===3?D.directionRecords.map(r=>card(esc(r.matchLabel),r.score,row(r.probLabel,r.hit?'符合':'偏离'))).join(''):
+    list.length?list.map(r=>`<section class="card"><div class="split"><b>${linkMatch(r)}</b><small class="${r.status==='pending'?'amber':r.status==='won'?'green':'red'}">${names[r.status]}</small></div>
+    <div class="split gap"><span class="muted">${esc(r.pick)}</span><span>仓位 <i>${r.stake}</i></span>${r.profit==null?'<small>净额 —</small>':signed(r.profit,2)}</div>
+    <div class="split sm gap"><span>CLV ${signed(clvOf(r),2)}%</span><span>${r.status==='pending'?`<span class="flex" style="gap:5px">${btn('settle:'+r.uid+':won','模拟盈','settle-btn')}${btn('settle:'+r.uid+':lost','模拟亏','danger-btn')}</span>`:'已归档'} ${r.userAdded?btn('dellog:'+r.uid,'撤销','danger-btn'):''}</span></div>
+    <details class="gap"><summary class="sm">明细 · 锁定 ${r.lockedAt.slice(11,16)}</summary><p>概率 ${r.prob}%　观察值 ${r.odds.toFixed(2)}　收盘参考 ${r.closeOdds?.toFixed(2)??'—'}</p></details></section>`).join(''):blank('当前筛选无记录')}
+  </div>`;
+}
+
+function mine(){
+  const opts=['全部','待核','已核实','已驳回','已冲正'],keys=['all','pending','verified','rejected','reversed'];
+  if(S.account)return page(btn('admin',icon('back',15)+'订单后台'),'<span class="demo">只读演示</span>')+`<div class="pad stack">${seg('orders',opts,S.orders)}<p>仅模拟订单状态流转，未连接商户、收款或审核服务。</p>${O.filter(r=>!S.orders||r.status===keys[S.orders]).map(r=>card(esc(r.match_label),'<span class="tag">'+opts[keys.indexOf(r.status)]+'</span>',row('<i>'+r.order_id+'</i>','<i>¥'+r.amount+'</i>'))).join('')}</div>`;
+  return page('我的','<span class="sm">GoalAlpha Pro</span>')+`<div class="pad stack">
+    <section class="card"><div class="flex">${logo}<div class="grow"><h2>GoalAlpha 研究终端</h2><small>${S.unlock==='all58'?'模拟已解锁 ¥58 全档':S.unlock==='t38'?'模拟已解锁 ¥38 档':'访客 · 关键阈值已脱敏'}</small></div>${icon('shield',20)}</div></section>
+    ${card('38 / 58 档位门控演示','<span class="demo">本地模拟</span>',`<div class="seg">${btn('unlock:guest','访客锁定',S.unlock==='guest'?'on':'')}${btn('unlock:t38','解锁 ¥38',S.unlock==='t38'?'on':'')}${btn('unlock:all58','解锁 ¥58',S.unlock==='all58'?'on':'')}</div><p class="gap">采用机构级脱敏门控：结构可见，未解锁档位的价值线、EV 与凯利建议锁定。</p>`)}
+    ${card('报告档位','<small>均为完整版</small>',`<div class="triple gap">${['免费','¥38','¥58'].map(t=>stat(t,active.filter(m=>tierText(m)===t).length+' 场')).join('')}</div>`)}
+    <section class="card series">
+      ${btn('admin',icon('账本',17)+'订单后台<span class="grow right sm">只读演示</span>'+icon('more',15),'wide')}
+      ${row('对照字号',seg('zoom',[85,100,115,130].map(n=>n+'%'),[85,100,115,130].indexOf(S.zoom)))}
+      ${row('价值线口径',btn('shrink',S.shrink?'收缩 λ=0.25':'原始模型','chip '+(S.shrink?'on':'')))}
+      ${row('页内旋转',btn('rotate',icon('rotate',15)+(S.turn?'恢复方向':'旋转 90°'),'btn'))}
+    </section>
+    <details class="card"><summary>数据来源与声明</summary><p>全部赛程、赔率、成交量、订单、CLV 与解锁状态均为本地合成演示数据，不编造真实收入，不构成任何投资或投注建议。</p></details>
+  </div>`;
+}
+
+const root=document.querySelector('#app');
+const save=()=>{try{localStorage.setItem(slot,JSON.stringify(S))}catch{}};
+function remember(){root.querySelectorAll('[data-pos]').forEach(n=>{S.where[n.dataset.pos]=n.scrollTop});save();}
+function render(){
+  root.classList.toggle('turn',S.turn);
+  const pos=S.detail?'detail'+S.id:S.tab===4&&S.account?'orders':'tab'+S.tab;
+  const content=S.detail?game():[matches,report,compare,ledger,mine][S.tab]();
+  root.innerHTML=`<header><div class="flex"><div class="brand">${logo}GoalAlpha</div><span class="demo">PRO 演示</span></div><div class="flex" style="gap:2px">${tool('search','search','搜索赛事',S.search&&!S.detail&&S.tab===0)}${tool('rotate','rotate',S.turn?'恢复方向':'页内旋转',S.turn)}</div></header>
+  <main data-pos="${pos}">${content}</main>
+  <footer><span>量化研究工具 · 不售彩不代投不收注</span> <span>· 演示数据不代表真实收入 · 未满18禁止</span></footer>
+  <nav>${tabs.map((t,i)=>btn('tab:'+i,icon(t,20)+t,S.tab===i?'on':'')).join('')}</nav>`;
+  const side=root.querySelector('.side'),q=root.querySelector('.quotes');
+  if(side){side.dataset.pos='side';q.dataset.pos='quotes'+S.id;q.style.setProperty('--factor',S.zoom/100);}
+  root.querySelectorAll('[data-pos]').forEach(n=>{n.scrollTop=S.where[n.dataset.pos]||0;n.onscroll=remember;});
+  save();
+}
+function navigate(i){S.tab=i;S.detail=false;S.account=false;S.probe=null;if(i===2&&status(matchById(S.id))==='完赛'&&!S.visited)S.id=active[0].id;}
+
+root.onclick=e=>{
+  const svg=e.target.closest('svg[data-probe]');
+  if(svg){
+    const rect=svg.getBoundingClientRect(),len=+svg.dataset.len;
+    const rx=S.turn ? (e.clientY-rect.top)/rect.height : (e.clientX-rect.left)/rect.width;
+    S.probe=Math.round(Math.min(1,Math.max(0,rx))*(len-1));
+    render();return;
+  }
+  const b=e.target.closest('button');if(!b)return;
+  const parts=b.dataset.a.split(':'),a=parts[0],v=parts[1];remember();
+  switch(a){
+    case 'tab':navigate(+v);break;
+    case 'peek':S.peek=S.peek===+v?0:+v;break;
+    case 'compare':S.id=+v;S.visited=true;navigate(2);break;
+    case 'game':S.id=+v;S.detail=true;S.visited=true;S.where['detail'+v]=0;break;
+    case 'back':S.detail=false;break;
+    case 'select':S.id=+v;S.visited=true;S.probe=null;S.where['quotes'+v]=0;break;
+    case 'fav':S.favs=S.favs.includes(+v)?S.favs.filter(x=>x!==+v):S.favs.concat(+v);break;
+    case 'filter':S.filter=!S.filter;S.where.tab0=0;break;
+    case 'quick':S.quick=!S.quick;S.where.tab0=0;break;
+    case 'evOnly':S.evOnly=!S.evOnly;S.where.tab0=0;break;
+    case 'sortEdge':S.sortEdge=!S.sortEdge;break;
+    case 'all':S.view=0;
+    case 'reset':S.grade=S.league='全部';S.evOnly=false;S.q='';S.where.tab0=0;break;
+    case 'search':S.search=!(S.tab===0&&!S.detail&&S.search);navigate(0);S.q='';S.where.tab0=0;break;
+    case 'admin':S.account=!S.account;break;
+    case 'rotate':S.turn=!S.turn;break;
+    case 'shrink':S.shrink=!S.shrink;showToast(S.shrink?'已切换：贝叶斯收缩 λ=0.25':'已切换：原始模型概率');break;
+    case 'unlock':S.unlock=v;showToast(v==='guest'?'已切回访客锁定态':'已模拟解锁对应档位');break;
+    case 'mkt':S.mkt=v;break;
+    case 'zoom':S.zoom=[85,100,115,130][+v];break;
+    case 'pending':navigate(3);S.ledger=1;S.where.tab3=0;break;
+    case 'addlog':{
+      const mid=+parts[1],mk=parts[2],idx=+parts[3],m=matchById(mid),ent=linesOf(m,mk)[idx];
+      const ev=evalEntry(ent,S.shrink);
+      S.userLedger.unshift({
+        uid:'U'+Date.now().toString(36),id:mid,matchLabel:label(m),
+        pick:(marketTabs.find(t=>t[0]===mk)?.[1]||'胜平负')+' · '+ent.label,
+        mkt:mk,prob:+ev.p.toFixed(1),odds:ent.odds,closeOdds:ent.closeOdds,stake:ev.stake,
+        status:'pending',profit:null,lockedAt:new Date().toISOString().replace('Z','+08:00'),settledAt:null,userAdded:true
+      });
+      showToast(`已记入账本：${ent.label} · ${ev.stake} 模拟元`);
+      break;
+    }
+    case 'settle':{
+      const uid=parts[1],res=parts[2];
+      const rec=S.userLedger.find(r=>r.uid===uid);
+      if(rec){
+        rec.status=res;
+        rec.profit=res==='won'?+(rec.stake*(rec.odds-1)).toFixed(2):-rec.stake;
+        rec.settledAt=stamp;
+        showToast(res==='won'?`模拟结盈 +${rec.profit.toFixed(2)} 元`:`模拟结亏 ${rec.profit.toFixed(2)} 元`);
+      }
+      break;
+    }
+    case 'dellog':{
+      S.userLedger=S.userLedger.filter(r=>r.uid!==v);
+      showToast('已撤销该笔模拟记录');
+      break;
+    }
+    case 'resetLedger':{
+      S.userLedger=structuredClone(D.initLedger);
+      showToast('已重置为初始演示账本');
+      break;
+    }
+    case 'league':case 'grade':S[a]=v;S.where.tab0=0;break;
+    case 'view':case 'leg':case 'span':case 'orders':case 'ledger':S[a]=+v;if(a==='span')S.probe=null;if(a==='view')S.where.tab0=0;if(a==='ledger')S.where.tab3=0;break;
+  }
+  render();
+  if(a==='search')root.querySelector('input')?.focus();
+};
+
+root.addEventListener('input',e=>{
+  if(e.isComposing)return;
+  if(e.target.tagName==='INPUT'){
+    S.q=e.target.value;S.where.tab0=0;
+    const holder=document.createElement('div');holder.innerHTML=matches();
+    const main=root.querySelector('main'),keep=main.querySelector('.search');
+    while(keep.nextSibling)keep.nextSibling.remove();
+    while(holder.querySelector('.search').nextSibling)main.append(holder.querySelector('.search').nextSibling);
+    save();
+  }
+});
+root.addEventListener('compositionend',e=>e.target.dispatchEvent(new Event('input',{bubbles:true})));
+
+// 横屏旋转 90° 后的精准触摸滚动映射
+let drag=null,moved=false;
+root.addEventListener('touchstart',e=>{
+  moved=false;
+  if(S.turn&&e.touches.length===1){const el=e.target.closest('.scroll,main');if(el)drag={el,x:e.touches[0].clientX,y:el.scrollTop};}
+},{passive:true});
+root.addEventListener('touchmove',e=>{
+  if(!drag||!S.turn)return;
+  const dx=e.touches[0].clientX-drag.x;
+  if(Math.abs(dx)>4||moved){moved=true;e.preventDefault();drag.el.scrollTop=drag.y+dx;}
+},{passive:false});
+root.addEventListener('touchend',e=>{if(moved&&drag&&e.cancelable)e.preventDefault();drag=null;},{passive:false});
+root.addEventListener('touchcancel',()=>{drag=null;});
+
+addEventListener('pagehide',remember);
+addEventListener('resize',()=>{if(document.activeElement?.tagName!=='INPUT')remember();});
+render();
+</script>
+</body>
+</html>
